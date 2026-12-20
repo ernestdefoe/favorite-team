@@ -117,18 +117,20 @@ app.initializers.add('ernestdefoe-favorite-team', () => {
   });
 
   // ── Block-until-chosen registration gate ─────────────────────────────────
-  // HeaderPrimary renders on every page; its oncreate fires after the app has
-  // mounted (so app.modal is ready). Fire the gate once.
-  let gated = false;
-  extend('flarum/forum/components/HeaderPrimary', 'oncreate', function () {
-    if (gated) return;
-    gated = true;
+  // Checked when every page is created, not once per load: Page.oninit runs
+  // app.modal.close(), so a lazily loaded page (SettingsPage, a user page) or
+  // any navigation would close a modal opened earlier. oncreate runs while
+  // Mithril is still rendering and modal.show() redraws synchronously ("Node is
+  // currently being rendered to and thus is locked"), so open it on the next tick.
+  extend('flarum/common/components/Page', 'oncreate', function () {
+    setTimeout(() => {
+      const user = app.session.user;
+      if (!user) return;
+      if (!app.forum.attribute('ernestdefoe-favorite-team.requireAtRegistration')) return;
+      if (user.attribute('favoriteTeam')) return;
+      if (app.modal.isModalOpen()) return;
 
-    const user = app.session.user;
-    if (!user) return;
-    if (!app.forum.attribute('ernestdefoe-favorite-team.requireAtRegistration')) return;
-    if (user.attribute('favoriteTeam')) return;
-
-    app.modal.show(TeamPickerModal, { required: true });
+      app.modal.show(TeamPickerModal, { required: true });
+    }, 0);
   });
 });
