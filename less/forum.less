@@ -49,7 +49,7 @@
   &::after {
     content: '';
     position: absolute;
-    right: 0;
+    inset-inline-end: 0;
     bottom: 0;
     z-index: 0;
     // 🚨 Sized against a SHORT post. A corner accent has to be judged on the
@@ -61,17 +61,25 @@
     // The outer corner matches the card's own 8px radius. A square corner
     // pushes a right angle through the curve and the card looks broken at
     // exactly the point the eye is drawn to.
-    border-radius: 100% 0 8px 0;
+    border-start-start-radius: 100%;
+    border-start-end-radius: 0;
+    border-end-end-radius: 8px;
+    border-end-start-radius: 0;
     // Reaches full strength well before the crest sits on it, so the crest has
     // a solid ground rather than a fading one.
     background-image: linear-gradient(135deg, transparent 2%, var(--fav-team, #9aa5b1) 52%);
+
+    // The corner sits on the end edge: the left one in a right-to-left forum, so it fades the other way.
+    &:dir(rtl) {
+      background-image: linear-gradient(225deg, transparent 2%, var(--fav-team, #9aa5b1) 52%);
+    }
   }
 
   // The crest, on its own layer so the shadow is its alone.
   &::before {
     content: '';
     position: absolute;
-    right: 9px;
+    inset-inline-end: 9px;
     bottom: 8px;
     z-index: 1;
     width: 42px;
@@ -136,8 +144,8 @@
 
 .FavTeam-reserveGap,
 .FavTeam-reserveCurve {
-  float: right;
-  clear: right;
+  float: inline-end;
+  clear: inline-end;
   display: block;
   pointer-events: none;
 }
@@ -150,7 +158,7 @@
   // Breathing room between the last words and the wedge's edge. A float's
   // shape is clipped to its margin box, so the polygon the JS draws needs this
   // margin to have anywhere to put it.
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 // 🚨 Specific enough to actually win. A plain `.FavTeam-post .Post-body` rule
@@ -180,7 +188,7 @@
     }
 
     &::before {
-      right: 7px;
+      inset-inline-end: 7px;
       bottom: 6px;
       width: 30px;
       height: 30px;
@@ -207,7 +215,7 @@
 
   > .FavTeamBadge {
     position: absolute;
-    right: 4px;
+    inset-inline-end: 4px;
     bottom: 4px;
     width: 30px;
     height: 30px;
